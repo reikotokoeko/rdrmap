@@ -125,11 +125,14 @@ class MainActivity : AppCompatActivity() {
             try {
                 val base = JSONObject(httpGet("https://tiles.openfreemap.org/styles/liberty"))
                 val sources = base.getJSONObject("sources")
-                val src = sources.keys().next()
+                var src = "openmaptiles"
+                for (k in sources.keys()) if (sources.getJSONObject(k).optString("type") == "vector") { src = k; break }
+                val vec = JSONObject()
+                vec.put(src, sources.getJSONObject(src))
                 val layers = assets.open("rdr2-layers.json").bufferedReader().readText().replace("__SRC__", src)
                 val st = JSONObject()
                 st.put("version", 8)
-                st.put("sources", sources)
+                st.put("sources", vec)
                 st.put("glyphs", base.getString("glyphs"))
                 st.put("layers", JSONArray(layers))
                 runOnUiThread {
