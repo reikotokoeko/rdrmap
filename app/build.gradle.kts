@@ -5,29 +5,36 @@ plugins {
 
 android {
     namespace = "ru.rdrmap"
-    compileSdk = 34
+    compileSdk = 35
     defaultConfig {
         applicationId = "ru.rdrmap"
-        minSdk = 23
-        targetSdk = 34
+        minSdk = 24
+        targetSdk = 35
         versionCode = 1
         versionName = "0.1"
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+    }
+    signingConfigs {
+        create("fixed") {
+            storeFile = file("rdrmap.jks")
+            storePassword = "rdrmap123"
+            keyAlias = "rdrmap"
+            keyPassword = "rdrmap123"
+        }
     }
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("fixed")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    packaging { jniLibs.useLegacyPackaging = true }
 }
 
 dependencies {
-    implementation("ru.dgis.sdk:sdk-map:14.1.0")
+    implementation("org.maplibre.gl:android-sdk:13.7.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.activity:activity-ktx:1.9.2")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
 }

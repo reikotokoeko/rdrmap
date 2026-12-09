@@ -1,7 +1,10 @@
 name: Build APK
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -12,13 +15,11 @@ jobs:
       - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.9" }
-      - name: Ключ 2ГИС из секрета
+      - run: gradle :app:assembleRelease --no-daemon
+      - name: Публикация APK в Releases
         env:
-          DGIS_KEY_B64: ${{ secrets.DGIS_KEY_B64 }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ -n "$DGIS_KEY_B64" ]; then echo "$DGIS_KEY_B64" | base64 -d > app/src/main/assets/dgissdk.key; else echo "DGIS_KEY_B64 не задан"; fi
-      - run: gradle :app:assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rdrmap-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          cp app/build/outputs/apk/release/app-release.apk RDR-Map.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest RDR-Map.apk --latest --title "RDR Map" --notes "Свежая сборка. Скачайте RDR-Map.apk и установите."

@@ -1,13 +1,10 @@
 # RDR Map
 
-Android-карта на 2ГИС Mobile SDK (sdk-map 14.1.0) в стиле карты из Red Dead Redemption 2.
+Android-карта в стиле старой карты из Red Dead Redemption 2: пергамент, тёмные дороги, контуры зданий, поиск мест и своё местоположение.
+Данные OpenStreetMap через OpenFreeMap, движок MapLibre. Ключи не нужны.
 
-## Что нужно один раз
-1. Ключ 2ГИС `dgissdk.key` (бесплатный демо-ключ даёт Platform Manager на dev.2gis.com).
-   В GitHub: Settings → Secrets and variables → Actions → New secret, имя `DGIS_KEY_B64`,
-   значение — содержимое файла `dgissdk.key`, закодированное в base64.
-2. Стиль `rdr2.2gis`: собирается в редакторе стилей 2ГИС (styles.2gis.com), экспортируется
-   для Android SDK и кладётся в `app/src/main/assets/rdr2.2gis`.
+## Скачать
+https://github.com/reikotokoeko/rdrmap/releases/latest/download/RDR-Map.apk
 
-## Сборка APK
-Вкладка Actions → Build APK → Run workflow. Готовый APK скачивается из Artifacts.
+Сборка идёт автоматически после каждого изменения в `main` (вкладка Actions).
+Стиль карты лежит в `app/src/main/assets/rdr2-layers.json`.
