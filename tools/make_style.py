@@ -41,10 +41,8 @@ CATS=[("bar",["bar","pub","biergarten","alcohol_shop"]),("lodging",["lodging","h
  ("fuel",["fuel","charging_station"]),("misc",["museum","attraction","monument","viewpoint","place_of_worship","theatre","cinema","library","castle"])]
 for name,cl in CATS:
     A({"id":"ic-"+name,"type":"symbol","source":"__SRC__","source-layer":"poi","minzoom":15.3,"filter":["in","class"]+cl,
-       "layout":{"icon-image":"ic-"+name,"icon-size":w([15.3,.26],[19,.46]),"icon-allow-overlap":False,"icon-padding":4},
-       "paint":{}})
-    A({"id":"ic-"+name+"-name","type":"symbol","source":"__SRC__","source-layer":"poi","minzoom":17.8,"filter":["in","class"]+cl,
-       "layout":{"text-field":NAME,"text-font":["RdrSans"],"text-size":10,"text-offset":[0,1.9],"text-anchor":"top","text-optional":True,"text-max-width":7,"text-transform":"uppercase","text-letter-spacing":.04},
+       "layout":{"icon-image":"ic-"+name,"icon-size":w([15.3,.42],[19,.72]),"icon-allow-overlap":False,
+                 "text-field":NAME,"text-font":["RdrSans"],"text-size":11,"text-offset":[0,1.25],"text-anchor":"top","text-optional":True,"text-max-width":7},
        "paint":halo})
 def place(id,cls,size,minz,font="RdrSans",up=True,ls=.04,mw=8):
     lay={"text-field":NAME,"text-font":[font],"text-size":size,"text-letter-spacing":ls,"text-max-width":mw}

@@ -81,11 +81,20 @@ class MainActivity : AppCompatActivity() {
         val topLp = FrameLayout.LayoutParams(-1, -2, Gravity.TOP).apply { setMargins(dp(12), dp(12), dp(12), 0) }
         root.addView(top, topLp)
 
-        val me = TextView(this).apply {
-            text = "◎"; textSize = 24f; gravity = Gravity.CENTER; setTextColor(ink); background = frame()
-            setOnClickListener { goToMe() }
+        val st = HashMap<String, android.graphics.Bitmap>()
+        stickerIcons { n, b -> st[n] = b }
+        fun stickerView(name: String, size: Int, click: () -> Unit) = ImageView(this).apply {
+            setImageBitmap(st[name]); scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = name; setOnClickListener { click() }
         }
-        val meLp = FrameLayout.LayoutParams(dp(48), dp(48), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(12), dp(28)) }
+        val me = stickerView("ui-me", 60) { goToMe() }
+        val meLp = FrameLayout.LayoutParams(dp(60), dp(60), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(10), dp(26)) }
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for ((icon, term) in listOf("ic-bar" to "бар", "ic-lodging" to "гостиница", "ic-food" to "кафе", "ic-shop" to "магазин", "ic-health" to "аптека", "ic-fuel" to "заправка")) {
+            chips.addView(stickerView(icon, 52) { input.setText(term); input.setSelection(term.length) }, LinearLayout.LayoutParams(dp(52), dp(52)).apply { rightMargin = dp(6) })
+        }
+        top.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(chips) }, 1,
+            LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
         root.addView(me, meLp)
 
         val attr = TextView(this).apply {
@@ -98,7 +107,7 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, ins ->
             val b = ins.getInsets(WindowInsetsCompat.Type.systemBars())
             topLp.topMargin = dp(12) + b.top; top.layoutParams = topLp
-            meLp.bottomMargin = dp(28) + b.bottom; me.layoutParams = meLp
+            meLp.bottomMargin = dp(26) + b.bottom; me.layoutParams = meLp
             ins
         }
 
@@ -177,51 +186,111 @@ class MainActivity : AppCompatActivity() {
         return bmp
     }
 
+        private fun mapBadge(draw: (android.graphics.Canvas, android.graphics.Paint) -> Unit): android.graphics.Bitmap {
+        val n = 72
+        val bmp = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        p.color = Color.parseColor("#2A2623"); c.drawCircle(n / 2f, n / 2f, n / 2f - 1f, p)
+        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 3f; p.color = Color.parseColor("#D6AE74"); c.drawCircle(n / 2f, n / 2f, n / 2f - 3f, p)
+        p.style = android.graphics.Paint.Style.FILL; p.color = Color.parseColor("#F3E6C4"); p.strokeWidth = 3f
+        draw(c, p)
+        return bmp
+    }
+
+    // Значки мест на карте: чёрные круглые бейджи
     private fun icons(b: Style.Builder): Style.Builder {
+        fun r(c: android.graphics.Canvas, p: android.graphics.Paint, l: Float, t: Float, rr: Float, bt: Float) = c.drawRoundRect(l, t, rr, bt, 3f, 3f, p)
+        b.withImage("ic-bar", mapBadge { c, p ->
+            r(c, p, 18f, 33f, 30f, 56f); r(c, p, 22f, 17f, 26f, 34f)
+            val g = android.graphics.Path(); g.moveTo(37f, 20f); g.lineTo(55f, 20f); g.lineTo(50f, 36f); g.lineTo(42f, 36f); g.close(); c.drawPath(g, p)
+            c.drawRect(45f, 36f, 47f, 50f, p); c.drawRect(40f, 49f, 52f, 52f, p)
+        })
+        b.withImage("ic-lodging", mapBadge { c, p ->
+            r(c, p, 15f, 30f, 20f, 50f); r(c, p, 15f, 38f, 57f, 46f); r(c, p, 22f, 31f, 33f, 38f); r(c, p, 36f, 33f, 57f, 38f); r(c, p, 52f, 46f, 57f, 52f)
+        })
+        b.withImage("ic-food", mapBadge { c, p ->
+            p.style = android.graphics.Paint.Style.STROKE; p.strokeCap = android.graphics.Paint.Cap.ROUND; p.strokeWidth = 3.5f
+            c.drawLine(26f, 16f, 26f, 56f, p); c.drawLine(21f, 16f, 21f, 28f, p); c.drawLine(31f, 16f, 31f, 28f, p)
+            c.drawLine(46f, 16f, 46f, 56f, p); c.drawLine(46f, 16f, 54f, 30f, p); c.drawLine(54f, 30f, 46f, 34f, p)
+        })
+        b.withImage("ic-shop", mapBadge { c, p ->
+            r(c, p, 19f, 28f, 53f, 56f)
+            p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 3.5f
+            c.drawArc(26f, 14f, 46f, 40f, 180f, 180f, false, p)
+        })
+        b.withImage("ic-health", mapBadge { c, p -> r(c, p, 30f, 16f, 42f, 56f); r(c, p, 16f, 30f, 56f, 42f) })
+        b.withImage("ic-bank", mapBadge { c, p ->
+            p.textAlign = android.graphics.Paint.Align.CENTER; p.textSize = 44f; p.typeface = Typeface.DEFAULT_BOLD
+            c.drawText("$", 36f, 50f, p)
+        })
+        b.withImage("ic-police", mapBadge { c, p ->
+            val s = android.graphics.Path()
+            for (i in 0 until 10) { val a = -Math.PI / 2 + i * Math.PI / 5; val rad = if (i % 2 == 0) 22.0 else 9.5
+                val x = (36 + Math.cos(a) * rad).toFloat(); val y = (37 + Math.sin(a) * rad).toFloat(); if (i == 0) s.moveTo(x, y) else s.lineTo(x, y) }
+            s.close(); c.drawPath(s, p)
+        })
+        b.withImage("ic-fuel", mapBadge { c, p ->
+            val s = android.graphics.Path(); s.moveTo(40f, 12f); s.lineTo(24f, 38f); s.lineTo(34f, 38f); s.lineTo(30f, 58f); s.lineTo(48f, 30f); s.lineTo(38f, 30f); s.close(); c.drawPath(s, p)
+        })
+        b.withImage("ic-misc", mapBadge { c, p ->
+            p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 5f
+            c.drawLine(24f, 24f, 48f, 48f, p); c.drawLine(48f, 24f, 24f, 48f, p)
+        })
+        return b
+    }
+
+    // Наклейки для оформления приложения (кнопки)
+private fun stickerIcons(put: (String, android.graphics.Bitmap) -> Unit) {
         fun rr(c: android.graphics.Canvas, p: android.graphics.Paint, l: Float, t: Float, r: Float, bt: Float, k: Float = 3f) = c.drawRoundRect(l, t, r, bt, k, k, p)
         fun poly(c: android.graphics.Canvas, p: android.graphics.Paint, vararg v: Float) {
             val path = android.graphics.Path(); path.moveTo(v[0], v[1]); var i = 2
             while (i < v.size) { path.lineTo(v[i], v[i + 1]); i += 2 }; path.close(); c.drawPath(path, p)
         }
-        b.withImage("ic-bar", badge(1) { c, p ->
+        put("ic-bar", badge(1) { c, p ->
             rr(c, p, 35f, 23f, 40f, 38f); rr(c, p, 30f, 36f, 45f, 71f, 5f)
             poly(c, p, 51f, 29f, 71f, 29f, 66f, 50f, 56f, 50f); rr(c, p, 59f, 50f, 63f, 65f, 1f); rr(c, p, 53f, 64f, 69f, 68f, 2f)
         })
-        b.withImage("ic-lodging", badge(2) { c, p ->
+        put("ic-lodging", badge(2) { c, p ->
             rr(c, p, 21f, 31f, 27f, 67f); rr(c, p, 21f, 49f, 75f, 59f); rr(c, p, 30f, 40f, 45f, 49f, 4f); rr(c, p, 48f, 43f, 75f, 49f, 2f); rr(c, p, 69f, 58f, 75f, 67f)
         })
-        b.withImage("ic-food", badge(3) { c, p ->
+        put("ic-food", badge(3) { c, p ->
             p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 4.5f
             c.drawLine(36f, 24f, 36f, 72f, p); c.drawLine(30f, 24f, 30f, 38f, p); c.drawLine(42f, 24f, 42f, 38f, p)
             c.drawLine(60f, 44f, 60f, 72f, p); p.style = android.graphics.Paint.Style.FILL
             poly(c, p, 60f, 24f, 68f, 40f, 60f, 45f)
         })
-        b.withImage("ic-shop", badge(4) { c, p ->
+        put("ic-shop", badge(4) { c, p ->
             rr(c, p, 29f, 40f, 67f, 71f, 4f)
             p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 4.5f
             c.drawArc(37f, 24f, 59f, 54f, 180f, 180f, false, p)
         })
-        b.withImage("ic-health", badge(5) { c, p ->
+        put("ic-health", badge(5) { c, p ->
             val h = android.graphics.Path()
             h.moveTo(48f, 71f); h.cubicTo(18f, 50f, 24f, 28f, 38f, 28f); h.cubicTo(44f, 28f, 48f, 32f, 48f, 37f)
             h.cubicTo(48f, 32f, 52f, 28f, 58f, 28f); h.cubicTo(72f, 28f, 78f, 50f, 48f, 71f); h.close(); c.drawPath(h, p)
         })
-        b.withImage("ic-bank", badge(6) { c, p ->
+        put("ic-bank", badge(6) { c, p ->
             p.textAlign = android.graphics.Paint.Align.CENTER; p.textSize = 54f; p.typeface = Typeface.DEFAULT_BOLD
             c.drawText("$", 48f, 67f, p)
         })
-        b.withImage("ic-police", badge(7) { c, p ->
+        put("ic-police", badge(7) { c, p ->
             val s = android.graphics.Path()
             for (i in 0 until 10) { val a = -Math.PI / 2 + i * Math.PI / 5; val rad = if (i % 2 == 0) 28.0 else 12.0
                 val x = (48 + Math.cos(a) * rad).toFloat(); val y = (50 + Math.sin(a) * rad).toFloat(); if (i == 0) s.moveTo(x, y) else s.lineTo(x, y) }
             s.close(); c.drawPath(s, p)
         })
-        b.withImage("ic-fuel", badge(8) { c, p -> poly(c, p, 56f, 21f, 33f, 53f, 46f, 53f, 40f, 75f, 64f, 42f, 51f, 42f) })
-        b.withImage("ic-misc", badge(9) { c, p ->
+        put("ui-me", badge(11) { c, p ->
+            p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 5f
+            c.drawCircle(48f, 48f, 15f, p)
+            c.drawLine(48f, 20f, 48f, 32f, p); c.drawLine(48f, 64f, 48f, 76f, p); c.drawLine(20f, 48f, 32f, 48f, p); c.drawLine(64f, 48f, 76f, 48f, p)
+            p.style = android.graphics.Paint.Style.FILL; c.drawCircle(48f, 48f, 5.5f, p)
+        })
+        put("ic-fuel", badge(8) { c, p -> poly(c, p, 56f, 21f, 33f, 53f, 46f, 53f, 40f, 75f, 64f, 42f, 51f, 42f) })
+        put("ic-misc", badge(9) { c, p ->
             p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 7f
             c.drawLine(34f, 34f, 62f, 62f, p); c.drawLine(62f, 34f, 34f, 62f, p)
         })
-        return b
     }
 
     private fun enableLocation() {
