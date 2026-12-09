@@ -1,0 +1,4 @@
+Starting: Intent { cmp=ru.rdrmap/.MainActivity (has extras) }
+Starting: Intent { cmp=ru.rdrmap/.MainActivity (has extras) }
+Starting: Intent { cmp=ru.rdrmap/.MainActivity (has extras) }
+Starting: Intent { cmp=ru.rdrmap/.MainActivity (has extras) }
