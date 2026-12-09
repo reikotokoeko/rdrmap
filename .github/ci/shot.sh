@@ -13,6 +13,9 @@ shoot() { # name lat lon zoom
 shoot z17 56.0117 92.8520 17.2
 shoot z16 56.0117 92.8520 16.3
 shoot z14 56.0102 92.8520 14.0
+adb shell pm grant ru.rdrmap android.permission.ACCESS_FINE_LOCATION
+adb emu geo fix 92.8520 56.0117
+shoot me 56.0117 92.8520 17.5
 adb logcat -d > ci-out/logcat.txt
 adb shell pidof ru.rdrmap > ci-out/pid.txt
 exit 0
