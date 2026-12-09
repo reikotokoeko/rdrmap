@@ -110,7 +110,10 @@ class MainActivity : AppCompatActivity() {
 
         mapView.getMapAsync { m ->
             map = m
-            m.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder().target(LatLng(55.0084, 82.9357)).zoom(13.0).build()
+            val lat = intent.getDoubleExtra("lat", 56.0153)
+            val lon = intent.getDoubleExtra("lon", 92.8932)
+            val zoom = intent.getDoubleExtra("zoom", 16.5)
+            m.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder().target(LatLng(lat, lon)).zoom(zoom).build()
             loadStyle(m)
         }
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED)
