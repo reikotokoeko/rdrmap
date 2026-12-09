@@ -10,8 +10,8 @@ shoot() { # name lat lon zoom
   sleep 28
   adb exec-out screencap -p > ci-out/$1.png
 }
-shoot z17 56.0102 92.8520 17.3
-shoot z16 56.0102 92.8520 16.0
+shoot z17 56.0117 92.8520 17.2
+shoot z16 56.0117 92.8520 16.3
 shoot z14 56.0102 92.8520 14.0
 adb logcat -d > ci-out/logcat.txt
 adb shell pidof ru.rdrmap > ci-out/pid.txt
