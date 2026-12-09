@@ -7,7 +7,7 @@ adb shell pm grant ru.rdrmap android.permission.ACCESS_FINE_LOCATION
 adb logcat -c
 shoot() { # name lat lon zoom
   adb shell am force-stop ru.rdrmap
-  adb shell am start -n ru.rdrmap/.MainActivity --ed lat $2 --ed lon $3 --ed zoom $4 >> ci-out/am.txt 2>&1
+  adb shell am start -n ru.rdrmap/.MainActivity --es lat $2 --es lon $3 --es zoom $4 >> ci-out/am.txt 2>&1
   sleep 28
   adb exec-out screencap -p > ci-out/$1.png
 }

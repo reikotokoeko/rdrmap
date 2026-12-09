@@ -110,9 +110,9 @@ class MainActivity : AppCompatActivity() {
 
         mapView.getMapAsync { m ->
             map = m
-            val lat = intent.getDoubleExtra("lat", 56.0153)
-            val lon = intent.getDoubleExtra("lon", 92.8932)
-            val zoom = intent.getDoubleExtra("zoom", 16.5)
+            val lat = (intent.getStringExtra("lat")?.toDoubleOrNull() ?: 56.0153)
+            val lon = (intent.getStringExtra("lon")?.toDoubleOrNull() ?: 92.8932)
+            val zoom = (intent.getStringExtra("zoom")?.toDoubleOrNull() ?: 16.5)
             m.cameraPosition = org.maplibre.android.camera.CameraPosition.Builder().target(LatLng(lat, lon)).zoom(zoom).build()
             loadStyle(m)
         }
@@ -133,7 +133,7 @@ class MainActivity : AppCompatActivity() {
                 st.put("glyphs", base.getString("glyphs"))
                 st.put("layers", JSONArray(layers))
                 runOnUiThread {
-                    m.setStyle(Style.Builder().fromJson(st.toString())) { s ->
+                    m.setStyle(icons(Style.Builder().fromJson(st.toString()))) { s ->
                         style = s
                         s.addSource(GeoJsonSource("sel"))
                         s.addLayer(CircleLayer("sel-dot", "sel").withProperties(
@@ -146,6 +146,52 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread { Toast.makeText(this, "Не удалось загрузить карту. Проверьте интернет.", Toast.LENGTH_LONG).show() }
             }
         }
+    }
+
+    private fun badge(draw: (android.graphics.Canvas, android.graphics.Paint) -> Unit): android.graphics.Bitmap {
+        val n = 72
+        val bmp = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        p.color = Color.parseColor("#2A2623"); c.drawCircle(n / 2f, n / 2f, n / 2f - 1f, p)
+        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 3f; p.color = Color.parseColor("#D6AE74"); c.drawCircle(n / 2f, n / 2f, n / 2f - 3f, p)
+        p.style = android.graphics.Paint.Style.FILL; p.color = Color.parseColor("#F3E6C4"); p.strokeWidth = 3f
+        draw(c, p)
+        return bmp
+    }
+
+    private fun icons(b: Style.Builder): Style.Builder {
+        fun r(c: android.graphics.Canvas, p: android.graphics.Paint, l: Float, t: Float, rr: Float, bt: Float) = c.drawRoundRect(l, t, rr, bt, 3f, 3f, p)
+        b.withImage("ic-bar", badge { c, p ->
+            r(c, p, 18f, 33f, 30f, 56f); r(c, p, 22f, 17f, 26f, 34f)          // бутылка
+            val g = android.graphics.Path(); g.moveTo(37f, 20f); g.lineTo(55f, 20f); g.lineTo(50f, 36f); g.lineTo(42f, 36f); g.close(); c.drawPath(g, p)
+            c.drawRect(45f, 36f, 47f, 50f, p); c.drawRect(40f, 49f, 52f, 52f, p) // стакан
+        })
+        b.withImage("ic-lodging", badge { c, p ->
+            r(c, p, 15f, 30f, 20f, 50f); r(c, p, 15f, 38f, 57f, 46f); r(c, p, 22f, 31f, 33f, 38f); r(c, p, 36f, 33f, 57f, 38f); r(c, p, 52f, 46f, 57f, 52f)
+        })
+        b.withImage("ic-food", badge { c, p ->
+            p.style = android.graphics.Paint.Style.STROKE; p.strokeCap = android.graphics.Paint.Cap.ROUND; p.strokeWidth = 3.5f
+            c.drawLine(26f, 16f, 26f, 56f, p); c.drawLine(21f, 16f, 21f, 28f, p); c.drawLine(31f, 16f, 31f, 28f, p)
+            c.drawLine(46f, 16f, 46f, 56f, p); c.drawLine(46f, 16f, 54f, 30f, p); c.drawLine(54f, 30f, 46f, 34f, p)
+        })
+        b.withImage("ic-shop", badge { c, p ->
+            r(c, p, 19f, 28f, 53f, 56f)
+            p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = 3.5f
+            c.drawArc(26f, 14f, 46f, 40f, 180f, 180f, false, p)
+        })
+        b.withImage("ic-health", badge { c, p -> r(c, p, 30f, 16f, 42f, 56f); r(c, p, 16f, 30f, 56f, 42f) })
+        b.withImage("ic-bank", badge { c, p ->
+            p.textAlign = android.graphics.Paint.Align.CENTER; p.textSize = 44f; p.typeface = Typeface.DEFAULT_BOLD
+            c.drawText("$", 36f, 50f, p)
+        })
+        b.withImage("ic-police", badge { c, p ->
+            val s = android.graphics.Path()
+            for (i in 0 until 10) { val a = -Math.PI / 2 + i * Math.PI / 5; val rad = if (i % 2 == 0) 22.0 else 9.5
+                val x = (36 + Math.cos(a) * rad).toFloat(); val y = (37 + Math.sin(a) * rad).toFloat(); if (i == 0) s.moveTo(x, y) else s.lineTo(x, y) }
+            s.close(); c.drawPath(s, p)
+        })
+        return b
     }
 
     private fun enableLocation() {
